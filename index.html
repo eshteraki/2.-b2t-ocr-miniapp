@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- APP_VERSION: 2026.12.29.02 | Read-only management list available on launch to Pages -->
+<!-- APP_VERSION: 2026.12.29.03 | Read-only management list available on launch to Pages -->
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="utf-8">
@@ -170,15 +170,15 @@
       <textarea id="errorReportText" readonly spellcheck="false" aria-label="جزئیات تشخیصی خطا"></textarea>
       <button id="copyErrorReport" class="copy-button" type="button">کپی جزئیات خطا</button>
     </section>
-    <section id="managementPanel" class="panel">
-      <h2>فهرست و مدیریت وضعیت آگهی‌ها</h2>
-      <p class="desc">فهرست و وضعیت‌ها از Telebot Creator دریافت می‌شوند؛ هیچ وضعیت موفقی صرفاً بر اساس پاسخ مرورگر نمایش داده نمی‌شود.</p>
-      <div id="managementStatus" class="notice blue" role="status" aria-live="polite">برای مشاهده و به‌روزرسانی فهرست، دکمهٔ زیر را بزنید.</div>
-      <div class="actions">
-        <button id="refreshAdStatus" class="soft" type="button" disabled>به‌روزرسانی فهرست آگهی‌ها</button>
-      </div>
-      <div id="managementList" class="file-list" aria-live="polite"></div>
-    </section>
+  </section>
+  <section id="managementPanel" class="panel">
+    <h2>فهرست و مدیریت وضعیت آگهی‌ها</h2>
+    <p class="desc">فهرست و وضعیت‌ها از Telebot Creator دریافت می‌شوند؛ هیچ وضعیت موفقی صرفاً بر اساس پاسخ مرورگر نمایش داده نمی‌شود.</p>
+    <div id="managementStatus" class="notice blue" role="status" aria-live="polite">برای مشاهده و به‌روزرسانی فهرست، دکمهٔ زیر را بزنید.</div>
+    <div class="actions">
+      <button id="refreshAdStatus" class="soft" type="button" disabled>به‌روزرسانی فهرست آگهی‌ها</button>
+    </div>
+    <div id="managementList" class="file-list" aria-live="polite"></div>
   </section>
   <div class="foot">پردازش OCR در مرورگر انجام می‌شود · OCR فقط تا ساخت کپشن و تحویل تصویر اصلی و کپشن مسئول است؛ مدیریت و انتشار فقط در Telebot Creator انجام می‌شود.</div>
 </main>
@@ -195,7 +195,7 @@
 (() => {
   const tgApp = window.Telegram && window.Telegram.WebApp;
   if (tgApp) { try { tgApp.ready(); tgApp.expand(); } catch (_) {} }
-  const APP_VERSION = '2026.12.29.02'; // نسخه برنامه؛ برای هر انتشار آزمایشی به‌روزرسانی شود.
+  const APP_VERSION = '2026.12.29.03'; // نسخه برنامه؛ برای هر انتشار آزمایشی به‌روزرسانی شود.
   const BRIDGE_API_URL = 'https://b2t-ocr-miniapp-bridge.persia-m-e.workers.dev'; // Worker مستقل آزمایشی؛ فقط روی شاخه feature.
   const MAX_MAIN_IMAGE_BYTES = 1200000;
   const $ = (id) => document.getElementById(id);
