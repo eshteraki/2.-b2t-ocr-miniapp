@@ -943,7 +943,28 @@
       error.serverErrorCode = safeDiagnosticText(serverCode, 100);
       throw error;
     }
-    return result;
+
+    // Worker پاسخ Webhook تلگرام/TBC را در فیلد result بسته‌بندی می‌کند:
+    // {"ok":true,"result":{"ok":true,"items":[...]}}
+    // خروجی را یک‌بار در همین لایه باز می‌کنیم تا تمام رویدادها
+    // (list_ads، submit_ad و عملیات وضعیت) ساختار یکسانی داشته باشند.
+    const data = result.result && typeof result.result === 'object' && !Array.isArray(result.result)
+      ? result.result
+      : result;
+
+    if (data.ok === false) {
+      const serverCode = data.code || data.error_code || '';
+      const serverMessage = data.detail || data.message || data.error;
+      const error = new Error(serverMessage || 'ربات درخواست را نپذیرفت.');
+      error.diagnosticStage = 'upstream_webhook';
+      error.diagnosticEvent = eventName;
+      error.diagnosticRequestId = requestId;
+      error.httpStatus = response.status;
+      error.serverErrorCode = safeDiagnosticText(serverCode, 100);
+      throw error;
+    }
+
+    return data;
   }
 
   function fileToBase64(file) {
