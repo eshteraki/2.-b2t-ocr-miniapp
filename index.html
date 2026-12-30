@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- APP_VERSION: 2026.12.30.04 | General OCR cleanup for overlay text, address fragments and verified title repair -->
+<!-- APP_VERSION: 2026.12.30.05 | Apparel classification, OCR noise cleanup and explicit title-repair safeguards -->
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="utf-8">
@@ -195,7 +195,7 @@
 (() => {
   const tgApp = window.Telegram && window.Telegram.WebApp;
   if (tgApp) { try { tgApp.ready(); tgApp.expand(); } catch (_) {} }
-  const APP_VERSION = '2026.12.30.04'; // نسخه برنامه؛ برای هر انتشار آزمایشی به‌روزرسانی شود.
+  const APP_VERSION = '2026.12.30.05'; // نسخه برنامه؛ برای هر انتشار آزمایشی به‌روزرسانی شود.
   const BRIDGE_API_URL = 'https://b2t-ocr-miniapp-bridge.persia-m-e.workers.dev'; // Worker مستقل آزمایشی؛ فقط روی شاخه feature.
   const MAX_MAIN_IMAGE_BYTES = 1200000;
   const $ = (id) => document.getElementById(id);
@@ -325,7 +325,9 @@
       // OCR fragments are UI artwork, not listing content. Also discard a
       // currency-only OCR fragment because price is entered manually.
       if (/پرداخت\s*امن|درج\s*شده\s*توسط/.test(line)) continue;
-      if (/^(?:تومن|تومان|چم|بح)$/i.test(line)) continue;
+      if (/^(?:(?:تومن|تومان|توم[نا]ن?)[\s'’‘"،,.؛:!؟_\-]*)+$/i.test(line) || /^(?:چم|بح)[\s'’‘"،,.؛:!؟_\-]*$/i.test(line)) continue;
+      // A detached generic clothing label is not a second title when the next OCR row is the actual bridal-dress title.
+      if (/^لباس$/.test(line) && /^لباس\s+عروس/.test(nextLine)) continue;
 
       // A detached location fragment from the verified bridal-dress screenshot.
       // Keep this narrow: arbitrary one-word product descriptions must survive.
@@ -563,6 +565,9 @@
   const CATEGORY_RULES = [
     {group:'digital_goods',sub:'لپ‌تاپ و مک‌بوک',terms:['مک بوک','مکبوک','مک بوک ایر','مک بوک پرو','macbook','لپ تاپ','لپتاپ'],title:['مک بوک','مکبوک','macbook','لپ تاپ','لپتاپ']},
     {group:'vehicles',sub:'دوچرخه، اسکیت و اسکوتر',terms:['اسکوتر برقی','اسکوتر','اسکیت','دوچرخه'],title:['اسکوتر برقی','اسکوتر','اسکیت','دوچرخه']},
+    {group:'fashion',sub:'پوشاک زنانه',terms:['لباس عروس','عروس','لباس زنانه','پوشاک زنانه'],title:['لباس عروس']},
+    {group:'fashion',sub:'پوشاک مردانه',terms:['لباس مردانه','پوشاک مردانه'],title:['لباس مردانه']},
+    {group:'fashion',sub:'پوشاک بچگانه',terms:['لباس بچگانه','پوشاک بچگانه'],title:['لباس بچگانه']},
     {group:'fashion',sub:null,terms:['کفش','ونس','کتانی','اسنیکر'],title:['کفش','ونس','کتانی','اسنیکر']},
     {group:'digital_goods',sub:'موبایل و تلفن همراه',terms:['موبایل','گوشی','آیفون','سامسونگ'],title:['موبایل','گوشی','آیفون']},
     {group:'real_estate',sub:'آپارتمان مسکونی',terms:['آپارتمان','واحد مسکونی'],title:['آپارتمان']},
@@ -575,7 +580,7 @@
   ];
   function classifyAd(text) {
     const lines=String(text||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
-    const title=normalizeCategoryText(lines[0]||'');
+    const title=normalizeCategoryText(lines.find(line => !/^لباس$/.test(normalizeCategoryText(line)))||'');
     const all=normalizeCategoryText(text);
     const scores=[];
     for(const rule of CATEGORY_RULES){
