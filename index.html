@@ -350,7 +350,7 @@
         continue;
       }
 
-      if (/وضعیت/.test(line) && /در\\s*حد\\s*نو/.test(line)) {
+      if (/وضعیت/.test(line) && /در\s*حد\s*نو/.test(line)) {
         kept.push('وضعیت: در حد نو');
         continue;
       }
@@ -360,7 +360,7 @@
         continue;
       }
 
-      if (/سایر\\s*ویژگی[‌\\s]*ها\\s*و\\s*امکانات/.test(line)) {
+      if (/سایر\s*ویژگی[‌\s]*ها\s*و\s*امکانات/.test(line)) {
         kept.push('سایر ویژگی‌ها و امکانات');
         continue;
       }
@@ -503,7 +503,7 @@
       }
 
       // Remove metadata/warning lines individually so nearby headings survive.
-      const isAgeLocationLine = /ماه\s*پیش|تهران|جردن|خیابان|خ\s*پیروز/.test(line);
+      const isAgeLocationLine = /ماه\s*پیش|ساعت\s*پیش|تهران|جردن|خیابان|خ\s*پیروز/.test(line);
       const isWarningLine = /زنگ|خطر|قبل از معامله|معامله/.test(line);
       if (isAgeLocationLine || isWarningLine) continue;
 
@@ -898,8 +898,8 @@
   $('refreshAdStatus').disabled = !BRIDGE_API_URL;
   function safeDiagnosticText(value, maxLength = 240) {
     return String(value == null ? '' : value)
-      .replace(/Bearer\\s+[A-Za-z0-9._~-]+/gi, '[REDACTED]')
-      .replace(/(?:token|secret|signature|initData|webhook)[=: ]+[^\\s,;]+/gi, '[REDACTED]')
+      .replace(/Bearer\s+[A-Za-z0-9._~-]+/gi, '[REDACTED]')
+      .replace(/(?:token|secret|signature|initData|webhook)[=: ]+[^\s,;]+/gi, '[REDACTED]')
       .replace(/[\\r\\n\\t]+/g, ' ')
       .slice(0, maxLength);
   }
