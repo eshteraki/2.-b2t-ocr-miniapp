@@ -324,7 +324,7 @@
       // General screenshot-overlay cleanup: payment-security badges and their
       // OCR fragments are UI artwork, not listing content. Also discard a
       // currency-only OCR fragment because price is entered manually.
-      if (/پرداخت\\s*امن|درج\\s*شده\\s*توسط/.test(line)) continue;
+      if (/پرداخت\s*امن|درج\s*شده\s*توسط/.test(line)) continue;
       if (/^(?:تومن|تومان|چم|بح)$/i.test(line)) continue;
 
       // A detached location fragment from the verified bridal-dress screenshot.
@@ -333,7 +333,7 @@
 
       // Verified correction for the bridal-dress title where Tesseract reads
       // the final word "زیبا" as Latin noise ("Lj").
-      if (/^لباس\\s+عروس\\s+بسیار\\s*(?:lj|l?j|[a-z]{1,3})$/i.test(line)) {
+      if (/^لباس\s+عروس\s+بسیار\s*(?:lj|l?j|[a-z]{1,3})$/i.test(line)) {
         kept.push('لباس عروس بسیار زیبا');
         continue;
       }
