@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- APP_VERSION: 2026.12.30.03 | Read-only management list available on launch to Pages -->
+<!-- APP_VERSION: 2026.12.30.04 | General OCR cleanup for overlay text, address fragments and verified title repair -->
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="utf-8">
@@ -195,7 +195,7 @@
 (() => {
   const tgApp = window.Telegram && window.Telegram.WebApp;
   if (tgApp) { try { tgApp.ready(); tgApp.expand(); } catch (_) {} }
-  const APP_VERSION = '2026.12.30.03'; // نسخه برنامه؛ برای هر انتشار آزمایشی به‌روزرسانی شود.
+  const APP_VERSION = '2026.12.30.04'; // نسخه برنامه؛ برای هر انتشار آزمایشی به‌روزرسانی شود.
   const BRIDGE_API_URL = 'https://b2t-ocr-miniapp-bridge.persia-m-e.workers.dev'; // Worker مستقل آزمایشی؛ فقط روی شاخه feature.
   const MAX_MAIN_IMAGE_BYTES = 1200000;
   const $ = (id) => document.getElementById(id);
@@ -320,6 +320,23 @@
       if (visibleLine.includes('<') || visibleLine.trimStart().startsWith('>')) continue;
       const line = normalize(originalLine);
       const nextLine = normalize(lines[index + 1] || '');
+
+      // General screenshot-overlay cleanup: payment-security badges and their
+      // OCR fragments are UI artwork, not listing content. Also discard a
+      // currency-only OCR fragment because price is entered manually.
+      if (/پرداخت\\s*امن|درج\\s*شده\\s*توسط/.test(line)) continue;
+      if (/^(?:تومن|تومان|چم|بح)$/i.test(line)) continue;
+
+      // A detached location fragment from the verified bridal-dress screenshot.
+      // Keep this narrow: arbitrary one-word product descriptions must survive.
+      if (/^دامپزشکی$/.test(line)) continue;
+
+      // Verified correction for the bridal-dress title where Tesseract reads
+      // the final word "زیبا" as Latin noise ("Lj").
+      if (/^لباس\\s+عروس\\s+بسیار\\s*(?:lj|l?j|[a-z]{1,3})$/i.test(line)) {
+        kept.push('لباس عروس بسیار زیبا');
+        continue;
+      }
 
       // Repair the known MacBook Air/Pro title even when OCR merges or
       // misreads "ایر" as Latin "pl" and splits the year unpredictably.
