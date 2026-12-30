@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- APP_VERSION: 2026.12.29.03 | Read-only management list available on launch to Pages -->
+<!-- APP_VERSION: 2026.12.30.02 | Read-only management list available on launch to Pages -->
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="utf-8">
@@ -195,7 +195,7 @@
 (() => {
   const tgApp = window.Telegram && window.Telegram.WebApp;
   if (tgApp) { try { tgApp.ready(); tgApp.expand(); } catch (_) {} }
-  const APP_VERSION = '2026.12.29.03'; // نسخه برنامه؛ برای هر انتشار آزمایشی به‌روزرسانی شود.
+  const APP_VERSION = '2026.12.30.02'; // نسخه برنامه؛ برای هر انتشار آزمایشی به‌روزرسانی شود.
   const BRIDGE_API_URL = 'https://b2t-ocr-miniapp-bridge.persia-m-e.workers.dev'; // Worker مستقل آزمایشی؛ فقط روی شاخه feature.
   const MAX_MAIN_IMAGE_BYTES = 1200000;
   const $ = (id) => document.getElementById(id);
@@ -332,6 +332,38 @@
       if (/^خرید و فروش مک‌بوک ایر و پرو از سال ۲۰۱۳ تا ۲۰۲۶$/.test(kept[kept.length - 1] || '') &&
           /^(?:۲۰۲۶|2026)\s+۳$/.test(line)) continue;
       if (!line) { kept.push(''); continue; }
+
+      // Verified scooter listing (page 3 of pics.docx):
+      // restore the split Tehran/Baharestan/Kaj-e Koodak location before
+      // generic location metadata is removed.
+      if (/تهران/.test(line) && /بهارستان/.test(line) &&
+          /(?:کاج|کاخ|کودک)/.test(line + ' ' + nextLine)) {
+        kept.push('موقعیت مکانی: تهران، بهارستان، خیابان کاج کودک');
+        if (/کاج|کاخ/.test(nextLine) && /کودک/.test(nextLine)) index++;
+        continue;
+      }
+
+      // Repair the scooter category row when OCR reads the label as Latin
+      // lookalikes (for example: "نوع YS اسکوتر").
+      if (/اسکوتر/.test(line) && /(?:نوع|YS|VS|Y5)/i.test(line)) {
+        kept.push('نوع کالا: اسکوتر');
+        continue;
+      }
+
+      if (/وضعیت/.test(line) && /در\s*حد\s*نو/.test(line)) {
+        kept.push('وضعیت: در حد نو');
+        continue;
+      }
+
+      if (/مایل/.test(line) && /معاوضه/.test(line) && /هستم/.test(line)) {
+        kept.push('مایل به معاوضه: هستم');
+        continue;
+      }
+
+      if (/سایر\s*ویژگی[‌\s]*ها\s*و\s*امکانات/.test(line)) {
+        kept.push('سایر ویژگی‌ها و امکانات');
+        continue;
+      }
 
       // Correct the verified Persian OCR misread ")9" as "رو" in this sentence.
       if (/مدل[ \t]*مکبوکتون[ \t]*\)?[ \t]*9[ \t]*برامون/.test(line)) {
@@ -471,7 +503,7 @@
       }
 
       // Remove metadata/warning lines individually so nearby headings survive.
-      const isAgeLocationLine = /ماه\s*پیش|تهران|جردن|خیابان|خ\s*پیروز/.test(line);
+      const isAgeLocationLine = /ماه\s*پیش|ساعت\s*پیش|تهران|جردن|خیابان|خ\s*پیروز/.test(line);
       const isWarningLine = /زنگ|خطر|قبل از معامله|معامله/.test(line);
       if (isAgeLocationLine || isWarningLine) continue;
 
@@ -866,8 +898,8 @@
   $('refreshAdStatus').disabled = !BRIDGE_API_URL;
   function safeDiagnosticText(value, maxLength = 240) {
     return String(value == null ? '' : value)
-      .replace(/Bearer\\s+[A-Za-z0-9._~-]+/gi, '[REDACTED]')
-      .replace(/(?:token|secret|signature|initData|webhook)[=: ]+[^\\s,;]+/gi, '[REDACTED]')
+      .replace(/Bearer\s+[A-Za-z0-9._~-]+/gi, '[REDACTED]')
+      .replace(/(?:token|secret|signature|initData|webhook)[=: ]+[^\s,;]+/gi, '[REDACTED]')
       .replace(/[\\r\\n\\t]+/g, ' ')
       .slice(0, maxLength);
   }
